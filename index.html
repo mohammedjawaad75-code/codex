@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Simple Arduino Web Editor</title>
+  <!-- Load CodeMirror for C++ syntax highlighting -->
+  <link rel="stylesheet" href="https://cloudflare.com">
+  <link rel="stylesheet" href="https://cloudflare.com">
+  <script src="https://cloudflare.com"></script>
+  <script src="https://cloudflare.com"></script>
+  <style>
+    body { font-family: sans-serif; margin: 0; background: #1e1e1e; color: white; display: flex; flex-direction: column; height: 100vh; }
+    header { background: #00979D; padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; }
+    input { padding: 6px; border-radius: 4px; border: none; }
+    button { background: #ffffff; color: #00979D; border: none; padding: 8px 16px; font-weight: bold; border-radius: 4px; cursor: pointer; }
+    button:hover { background: #e0e0e0; }
+    .CodeMirror { flex-grow: 1; font-size: 16px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <strong>Arduino Web Editor</strong> | 
+    File name: <input type="text" id="filename" value="my_sketch">.ino
+  </div>
+  <button onclick="downloadSketch()">Download .ino File</button>
+</header>
+
+<textarea id="editor">
+    #include<WiFi.h>
+#include "AudioHandler.h"
+
+const char ssid = "SRICHAITANYA";
+const char password "Int3rNet@929";
+#define WIFI CONNECT_DELAY MS 500
+
+#define BUTTON PIN 4
+#define LED RED 12
+#define LED GREEN 14
+#define LED BLUE 27
+
+#define I2S MIC WS 13
+#define I2S MIC_SCK 33
+#define I2S MIC_SD 35
+
+#define I2S AMP_LRC 25
+#define I2S AMP_BCLK 26
+#define I2S AMP_DIN 18
+
+AudioHandler audio (I2S_MIC_WS, I2S_MIC_SCK. I2S_MIC_3D, I2S_AMP_LRC, I2S_AMP_BCLK, I2S_AMP_DIN, 16000, 2, 1.0,3);
+
+void setup(){
+// put your setup code here, to run once:
+  pinMode (BUTTON PIN, INFOT PULLUP);
+  pinMode (LED_RED, OUTPUT);
+  pinMode (LED_GREEN, OUTPUT);
+  pinMode (LED_ BLUE, OUTPUT);
+
+  digitalWrite(LED RED, HIGH);
+  digitalWrite (LED GREEN, HIGH);
+  digitalWrite(LED BLUE, HIGH);
+
+  Serial.begin(115200);
+  WiFi.begin(SRICHAITANYA, Int3rNet@929);
+  Serial.println("Connecting WiFi...");
+
+  unsigned long startAttemptTime = millis();
+  while(WiFi.status() != WL CONNECTED && millis()-startAttemptTime < 10000)
+  {
+    delay (WIFI CONNECT_DELAY_MS);
+    Serial.print(".")
+  }
+
+  if (WiFi.status() !-WL_CONNECTED)
+  {
+    Serial.println("\nWiFi Failed!");
+    delay (2000);
+  }else{
+    Serial.println("\nWiFi Connected!");
+  }
+}
+void loop(){
+
+}
+// put your main code here, to run repeatedly:
+    </textarea>
+
+<script>
+  // Initialize the code editor
+  const editor = CodeMirror.fromTextArea(document.getElementById("editor"), {
+    mode: "text/x-c++src",
+    theme: "dracula",
+    lineNumbers: true,
+    indentUnit: 2
+  });
+
+  // Create a downloadable .ino file in the user's browser
+  function downloadSketch() {
+    const code = editor.getValue();
+    const name = document.getElementById("filename").value.trim() || "sketch";
+    const blob = new Blob([code], { type: "text/plain;charset=utf-8" });
+    
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = name + ".ino";
+    link.click();
+    URL.revokeObjectURL(link.href);
+  }
+</script>
+
+</body>
+</html>
