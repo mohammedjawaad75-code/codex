@@ -28,51 +28,73 @@
 </header>
 
 <textarea id="editor">
-    #include<WiFi.h>
+#include <WiFi.h>
 #include "AudioHandler.h"
+#include <HTTPClient.h>
+const char* ssid = "SRICHAITANYA";
+const char* password = "Int3rnet@929";
+const char *server_url = "http://13.200.232.18:8800/process_audio";
+const char *conversation_url = "http://13.200.232.18:8800/session";
 
-const char ssid = "SRICHAITANYA";
-const char password "Int3rNet@929";
-#define WIFI CONNECT_DELAY MS 500
+const char *api_access_key = "YOUR_API_KEY";
+const char *api_secret_key = "YOUR_API_SECRET_KEY";
 
-#define BUTTON PIN 4
-#define LED RED 12
-#define LED GREEN 14
-#define LED BLUE 27
+#define WIFI_CONNECT_DELAY_MS 500
+#define HTTP_TIMEOUT_MS 35000
 
-#define I2S MIC WS 13
-#define I2S MIC_SCK 33
-#define I2S MIC_SD 35
+#define BUTTON_PIN 5
+#define LED_RED 12
+#define LED_GREEN 14
+#define LED_BLUE 27
 
-#define I2S AMP_LRC 25
-#define I2S AMP_BCLK 26
-#define I2S AMP_DIN 18
+#define I2S_MIC_WS  25
+#define I2S_MIC_SCK 26
+#define I2S_MIC_SD  34
 
-AudioHandler audio (I2S_MIC_WS, I2S_MIC_SCK. I2S_MIC_3D, I2S_AMP_LRC, I2S_AMP_BCLK, I2S_AMP_DIN, 16000, 2, 1.0,3);
+#define I2S_AMP_LRC  33
+#define I2S_AMP_BCLK 32
+#define I2S_AMP_DIN  19
 
-void setup(){
-// put your setup code here, to run once:
-  pinMode (BUTTON PIN, INFOT PULLUP);
-  pinMode (LED_RED, OUTPUT);
-  pinMode (LED_GREEN, OUTPUT);
-  pinMode (LED_ BLUE, OUTPUT);
+AudioHandler audio(I2S_MIC_WS, I2S_MIC_SCK, I2S_MIC_SD, I2S_AMP_LRC, I2S_AMP_BCLK, I2S_AMP_DIN, 16000, 2, 1.0,3);
 
-  digitalWrite(LED RED, HIGH);
-  digitalWrite (LED GREEN, HIGH);
-  digitalWrite(LED BLUE, HIGH);
+void SendToServer() {
+  if(WiFi.status() !=WL_CONNECTED) {
+    Serial.println("WiFi lost!");
+    return;
+  }
+  String fullUrl = String(server_url) + "?session_id=" + conversation.getId();
+  HTTPClient http;
+  http.begin(fullUrl);
+  http.setTimeout(HTTP_TIMEOUT_MS);
+  http.addHeader("Content-Type", "audio/wav");
+  http.addHeader("Api-Access-Key", api_access_key);
+  http.addHeader("Api-Secret-Key", api_secret_key);
+}
+
+void setup() {
+  pinMode(BUTTON_PIN, INPUT_PULLUP);
+  pinMode(LED_RED, OUTPUT);
+  pinMode(LED_GREEN, OUTPUT);
+  pinMode(LED_BLUE, OUTPUT);
+
+  digitalWrite(LED_RED, HIGH);
+  digitalWrite(LED_GREEN, HIGH);
+  digitalWrite(LED_BLUE, HIGH);
+
+  audio.init();
 
   Serial.begin(115200);
-  WiFi.begin(SRICHAITANYA, Int3rNet@929);
+  WiFi.begin(ssid, password);
   Serial.println("Connecting WiFi...");
 
   unsigned long startAttemptTime = millis();
-  while(WiFi.status() != WL CONNECTED && millis()-startAttemptTime < 10000)
+  while(WiFi.status() != WL_CONNECTED && millis()-startAttemptTime < 10000)
   {
-    delay (WIFI CONNECT_DELAY_MS);
-    Serial.print(".")
+    delay (WIFI_CONNECT_DELAY_MS);
+    Serial.print(".");
   }
 
-  if (WiFi.status() !-WL_CONNECTED)
+  if (WiFi.status() !=WL_CONNECTED)
   {
     Serial.println("\nWiFi Failed!");
     delay (2000);
@@ -81,6 +103,10 @@ void setup(){
   }
 }
 void loop(){
+  if (digitalRead(BUTTON_PIN) == LOW) {
+    audio.record(BUTTON_PIN);
+    Serial.printf("Recorded %d bytes. Uploaing...\n", audio.audioDataSize);
+  }
 
 }
 // put your main code here, to run repeatedly:
