@@ -35,8 +35,8 @@
 #include <Adafruit_GFX.h>
 #include <Adafruit_SSD1306.h>
 
-const char* ssid = "SRICHAITANYA";
-const char* password = "Int3rNet@929";
+const char* ssid = "Infinix HOT 60i 5G";
+const char* password = "rotaspas";
 const char *server_url = "http://13.200.232.18:8800/process_audio";
 const char *conversation_url = "http://13.200.232.18:8800/session";
 
@@ -60,8 +60,23 @@ const char *api_secret_key = "YOUR_API_SECRET_KEY";
 #define I2S_AMP_BCLK 32
 #define I2S_AMP_DIN  19
 
+#define SCREEN_WIDTH 128
+#define SCREEN_HEIGHT 64
+#define OLED_RESET    -1
+#define SSD_1306_I2C_Address 0x3C
+Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, OLED_RESET);
+
 AudioHandler audio(I2S_MIC_WS, I2S_MIC_SCK, I2S_MIC_SD, I2S_AMP_LRC, I2S_AMP_BCLK, I2S_AMP_DIN, 16000, 2, 1.0,3);
 WizConversation conversation(conversation_url, api_access_key, api_secret_key);
+
+void showStatus(String msg) {
+  display.clearDisplay();
+  display.setTextSize(2);
+  display.setTextColor(WHITE);
+  display.setCursor(0, 20);
+  display.println(msg);
+  display.display();
+}
 
 void sendToServer() {
   if(WiFi.status() !=WL_CONNECTED) {
@@ -87,18 +102,21 @@ void sendToServer() {
     if (lightState == "ON") digitalWrite(LED_GREEN, LOW);
     if (lightState == "OFF") digitalWrite(LED_GREEN, HIGH);
       Serial.printf("Home Auto -> Light: %s, Fan: %s\n", lightState.c_str());
+
+    showStatus("Listening...");
     int len = http.getSize();
     audio.playStream(&http.getStream(), len);
+    showStatus("Ready!");
     }
     else{
       Serial.printf("Error: %d\n", httpCode);
       if (httpCode == HTTP_CODE_REQUEST_TIMEOUT || httpCode < 0) {
-        Serial.println("Timeout");
+        showStatus("Timeout");
       } else{
-        Serial.println("Error: " + String(httpCode));
+        showStatus("Error: " + String(httpCode));
       }
       delay(ERROR_DISPLAY_DELAY_MS);
-      Serial.println("Ready!");
+      showStatus("Ready!");
     }
     http.end();
 }
@@ -113,11 +131,17 @@ void setup() {
   digitalWrite(LED_GREEN, HIGH);
   digitalWrite(LED_BLUE, HIGH);
 
+  if (!display.begin(SSD1306_SWITCHCAPVCC, 0x3C)) {
+    Serial.println(F("SSD1306 allocation failed"));
+    for(;;);
+  }
+
+  showStatus("Booting...");
   audio.init();
 
   Serial.begin(115200);
   WiFi.begin(ssid, password);
-  Serial.println("Connecting WiFi...");
+  showStatus("Connecting WiFi...");
 
   unsigned long startAttemptTime = millis();
   while(WiFi.status() != WL_CONNECTED && millis()-startAttemptTime < 10000)
@@ -128,10 +152,10 @@ void setup() {
 
   if (WiFi.status() !=WL_CONNECTED)
   {
-    Serial.println("\nWiFi Failed!");
-    delay (2000);
+    showStatus("WiFi Failed!");
+    delay(2000);
   }else{
-    Serial.println("\nWiFi Connected!");
+    showStatus("Ready");
   }
 }
 void loop(){
