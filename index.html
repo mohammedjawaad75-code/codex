@@ -3,26 +3,35 @@
 <head>
   <meta charset="UTF-8">
   <title>Simple Arduino Web Editor</title>
-  <!-- Load CodeMirror CSS & JS from cdnjs -->
+  
+  <!-- Full CodeMirror CSS & Dracula Theme -->
   <link rel="stylesheet" href="https://cloudflare.com">
   <link rel="stylesheet" href="https://cloudflare.com">
+  
+  <!-- Full CodeMirror Core & C++ Mode -->
   <script src="https://cloudflare.com"></script>
   <script src="https://cloudflare.com"></script>
+  
   <style>
     body { font-family: sans-serif; margin: 0; background: #1e1e1e; color: white; display: flex; flex-direction: column; height: 100vh; }
     header { background: #00979D; padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; }
     input { padding: 6px; border-radius: 4px; border: none; }
-    button { background: #ffffff; color: #00979D; border: none; padding: 8px 16px; font-weight: bold; border-radius: 4px; cursor: pointer; }
+    button { background: #ffffff; color: #00979D; border: none; padding: 8px 16px; font-weight: bold; border-radius: 4px; cursor: pointer; margin-left: 8px; }
     button:hover { background: #e0e0e0; }
-    .CodeMirror { flex-grow: 1; font-size: 16px; }
+    .CodeMirror, textarea { flex-grow: 1; font-size: 16px; width: 100%; box-sizing: border-box; }
+    textarea { background: #282a36; color: #f8f8f2; border: none; padding: 12px; font-family: monospace; }
   </style>
 </head>
 <body>
+
   <header>
     <div>
-      <strong>Arduino Web Editor</strong> | File name: <input type="text" id="filename" value="G9_AI_VOICE_ASSISTANT_">.ino
+      <strong>Arduino Web Editor</strong> | File name: <input type="text" id="filename" value="G9_AI_VOICE_ASSISTANT">.ino
     </div>
-    <button type="button" onclick="downloadSketch()">Download .ino File</button>
+    <div>
+      <button type="button" id="copyBtn">Copy Code</button>
+      <button type="button" id="downloadBtn">Download .ino File</button>
+    </div>
   </header>
 
   <textarea id="editor">
@@ -164,31 +173,49 @@ void loop(){
   }
 }
 // put your main code here, to run repeatedly:
-</textarea>
+  </textarea>
 
   <script>
-    const editor = CodeMirror.fromTextArea(document.getElementById("editor"), {
-      mode: "text/x-c++src",
-      theme: "dracula",
-      lineNumbers: true,
-      indentUnit: 2
-    });
+    let editor = null;
 
-    function downloadSketch() {
-      const code = editor.getValue();
+    if (typeof CodeMirror !== "undefined") {
+      editor = CodeMirror.fromTextArea(document.getElementById("editor"), {
+        mode: "text/x-c++src",
+        theme: "dracula",
+        lineNumbers: true,
+        indentUnit: 2
+      });
+    }
+
+    function getEditorCode() {
+      return editor ? editor.getValue() : document.getElementById("editor").value;
+    }
+
+    document.getElementById("downloadBtn").addEventListener("click", function () {
+      const code = getEditorCode();
       const name = document.getElementById("filename").value.trim() || "sketch";
-      const blob = new Blob([code], { type: "text/plain;charset=utf-8" });
+      const fileName = name.endsWith(".ino") ? name : name + ".ino";
+
+      const blob = new Blob([code], { type: "application/octet-stream" });
       const url = URL.createObjectURL(blob);
 
       const link = document.createElement("a");
       link.href = url;
-      link.download = name + ".ino";
+      link.download = fileName;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
 
-      setTimeout(() => URL.revokeObjectURL(url), 100);
-    }
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+
+    document.getElementById("copyBtn").addEventListener("click", function () {
+      navigator.clipboard.writeText(getEditorCode()).then(() => {
+        const btn = document.getElementById("copyBtn");
+        btn.textContent = "Copied!";
+        setTimeout(() => (btn.textContent = "Copy Code"), 1500);
+      });
+    });
   </script>
 </body>
 </html>
